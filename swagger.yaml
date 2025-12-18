@@ -1,0 +1,342 @@
+# prettier-ignore
+openapi: 3.0.0
+info:
+  title: Express MVC Server with Middleware
+  version: 1.0.0
+  description: >
+    Учебный сервер с middleware логирования, аутентификации, валидации
+    и проверкой прав для маршрутов /api/users и /api/articles.
+
+    ⚠️ Требуемые заголовки:
+      - Authorization: test
+      - Для маршрутов статей также требуется: x-role: admin
+
+servers:
+  - url: http://localhost:3000
+
+paths:
+  /:
+    get:
+      summary: Главная страница
+      description: Возвращает приветственное сообщение.
+      responses:
+        "200":
+          description: Успешный ответ
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Welcome to the Express MVC server with middleware.
+
+  /api/users:
+    get:
+      summary: Получить всех пользователей
+      description: >
+        Требуется заголовок:
+        Authorization: test
+      security:
+        - Authorization: []
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+          description: "Пример: Authorization: test"
+      responses:
+        "200":
+          description: Список пользователей
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Users: [{"id":1,"username":"john"}]
+
+    post:
+      summary: Создать нового пользователя
+      description: >
+        Требуется заголовок:
+        Authorization: test
+      security:
+        - Authorization: []
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+          description: "Пример: Authorization: test"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - password
+              properties:
+                username:
+                  type: string
+                  example: alex
+                password:
+                  type: string
+                  example: 123456
+      responses:
+        "201":
+          description: Пользователь создан
+        "400":
+          description: Ошибка валидации
+
+  /api/users/{userId}:
+    get:
+      summary: Получить пользователя по ID
+      security:
+        - Authorization: []
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+          description: "Пример: Authorization: test"
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Пользователь найден
+        "404":
+          description: Не найден
+
+    put:
+      summary: Обновить пользователя
+      security:
+        - Authorization: []
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+          description: "Пример: Authorization: test"
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Обновлён
+        "404":
+          description: Не найден
+
+    delete:
+      summary: Удалить пользователя
+      security:
+        - Authorization: []
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+          description: "Пример: Authorization: test"
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Удалён
+        "404":
+          description: Не найден
+
+  /api/articles:
+    get:
+      summary: Получить список статей
+      description: >
+        Требуются заголовки:
+        Authorization: test
+        x-role: admin
+      security:
+        - Authorization: []
+        - RoleAdmin: []
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+          description: "Пример: Authorization: test"
+        - in: header
+          name: x-role
+          required: true
+          schema:
+            type: string
+            example: admin
+          description: "Роль. Пример: x-role: admin"
+      responses:
+        "200":
+          description: Список статей
+
+    post:
+      summary: Создать статью
+      description: >
+        Требуются заголовки:
+        Authorization: test
+        x-role: admin
+      security:
+        - Authorization: []
+        - RoleAdmin: []
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-role
+          required: true
+          schema:
+            type: string
+            example: admin
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                content:
+                  type: string
+      responses:
+        "201":
+          description: Создано
+
+  /api/articles/{articleId}:
+    get:
+      summary: Получить статью по ID
+      description: >
+        Требуются заголовки:
+        Authorization: test
+        x-role: admin
+      security:
+        - Authorization: []
+        - RoleAdmin: []
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-role
+          required: true
+          schema:
+            type: string
+            example: admin
+        - in: path
+          name: articleId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Найдено
+        "403":
+          description: Нет прав
+        "404":
+          description: Не найдено
+
+    put:
+      summary: Обновить статью
+      security:
+        - Authorization: []
+        - RoleAdmin: []
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-role
+          required: true
+          schema:
+            type: string
+            example: admin
+        - in: path
+          name: articleId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                content:
+                  type: string
+      responses:
+        "200":
+          description: Обновлено
+
+    delete:
+      summary: Удалить статью
+      security:
+        - Authorization: []
+        - RoleAdmin: []
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-role
+          required: true
+          schema:
+            type: string
+            example: admin
+        - in: path
+          name: articleId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Удалено
+
+components:
+  securitySchemes:
+    Authorization:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: "Любое значение. Пример: Authorization: test"
+
+    RoleAdmin:
+      type: apiKey
+      in: header
+      name: x-role
+      description: "Роль пользователя. Для доступа к статьям: x-role: admin"
