@@ -1,6 +1,7 @@
 const express = require("express");
 const session = require("express-session");
-const morgan = require("morgan"); // <--- добавили morgan
+const morgan = require("morgan");
+const path = require("path");
 
 // Swagger UI
 const { swaggerUi, swaggerDocument } = require("./swagger");
@@ -9,6 +10,10 @@ const { swaggerUi, swaggerDocument } = require("./swagger");
 const indexRoutes = require("./routes/indexRoutes");
 const userRoutes = require("./routes/userRoutes");
 const articleRoutes = require("./routes/articleRoutes");
+
+// HTML-страницы
+const userPages = require("./viewsRoutes/userPages");
+const articlePages = require("./viewsRoutes/articlePages");
 
 // middleware
 const errorHandler = require("./middlewares/errorHandler");
@@ -20,9 +25,8 @@ const app = express();
 // базовые мидлвары
 // =======================
 app.use(express.json());
-
-// логирование запросов (morgan)
-app.use(morgan("dev")); // <--- включили логирование
+app.use(morgan("dev"));
+app.use(express.static(path.join(__dirname, "public")));
 
 app.use(
   session({
@@ -31,6 +35,13 @@ app.use(
     saveUninitialized: true,
   })
 );
+
+// =======================
+// Настройка шаблонизаторов
+// =======================
+app.set("views", path.join(__dirname, "views"));
+app.set("view engine", "pug"); // для PUG
+app.engine("ejs", require("ejs").__express); // для EJS
 
 // =======================
 // Swagger Documentation
@@ -43,6 +54,12 @@ app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use("/", indexRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/articles", articleRoutes);
+
+// =======================
+// маршруты HTML-страниц
+// =======================
+app.use("/users", userPages); // PUG
+app.use("/articles", articlePages); // EJS
 
 // =======================
 // 404

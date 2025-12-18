@@ -1,4 +1,4 @@
-# Express MVC Server with Middleware
+# Express MVC Server with Middleware, PUG & EJS
 
 Учебный сервер на **Node.js + Express**, выполненный согласно техническому заданию.
 
@@ -8,100 +8,118 @@
 
 - Архитектура **MVC**
 - Middleware:
-  - логирование запросов (morgan + custom logger)
-  - базовая аутентификация (проверка заголовка `Authorization`)
-  - валидация данных пользователя
-  - проверка прав для статей (заголовок `x-role: admin`)
-  - глобальный обработчик ошибок
-- Маршруты:
-  - `/` — главная страница
-  - `/api/users` — CRUD пользователей
-  - `/api/articles` — CRUD статей
-- Подключена **Swagger документация**
-
-  - http://localhost:3000/docs
-
-- Сервер работает на **порту 3000**
-- Все ответы сервера — **text/plain**
-- Данные хранятся в памяти (без базы данных)
+  - логирование запросов (`morgan`)
+  - базовая аутентификация (заголовок `Authorization`)
+  - валидация данных пользователя (`joi`)
+  - проверка прав для статей (`x-role: admin`)
+  - глобальный обработчик ошибок (`errorHandler`)
+- CRUD API:
+  - `/api/users` — работа с пользователями
+  - `/api/articles` — работа со статьями
+- HTML-интерфейс:
+  - `/` — главная страница (выбор разделов)
+  - `/users` — список пользователей (через **PUG**)
+  - `/users/:userId` — детальная страница пользователя (**PUG**)
+  - `/articles` — список статей (через **EJS**)
+  - `/articles/:articleId` — страница статьи (**EJS**)
+- Статическая папка `/public` — стили
+- Подключена **Swagger документация** по адресу:  
+  👉 http://localhost:3000/docs
 
 ---
 
-## 📁 Структура проекта
+## 🖼️ Интерфейс
 
-```bash
-project/
-│
-├── server.js                 # основной сервер + Swagger UI (/docs)
-├── swagger.js                # загрузчик swagger.yaml
-├── swagger.yaml              # документация API (OpenAPI 3.0)
-├── package.json
-│
-├── controllers/
-│   ├── indexController.js
-│   ├── userController.js
-│   └── articleController.js
-│
-├── middlewares/
-│   ├── logger.js             # логирование запросов
-│   ├── customLogger.js       # кастомные текстовые логи
-│   ├── auth.js               # проверка Authorization
-│   ├── validateUser.js       # валидация username/password
-│   ├── articleAccess.js      # проверка роли admin
-│   └── errorHandler.js       # глобальный обработчик ошибок
-│
-├── models/
-│   ├── User.js               # данные пользователей в памяти
-│   └── Article.js            # данные статей в памяти
-│
-└── routes/
-  ├── indexRoutes.js        # маршрут /
-  ├── userRoutes.js         # CRUD для пользователей
-  └── articleRoutes.js      # CRUD для статей
-```
+- Используется `PUG` для рендеринга HTML-страниц пользователей
+- Используется `EJS` для рендеринга HTML-страниц статей
+- Страницы подключены через `res.render(...)` и возвращают красивую вёрстку со стилями (`styles.css`)
 
-🚀 Установка и запуск
+---
+
+## 🚀 Установка и запуск
 
 ```bash
 npm install
 npm start
 ```
 
-[Сервер запустится по адресу:](http://localhost:3000)
+После запуска:
+Сервер: http://localhost:3000
+Swagger: http://localhost:3000/docs
 
-[Swagger UI:](http://localhost:3000/docs)
+```bash
+project/
+│
+├── server.js                 # основной сервер
+├── swagger.js                # Swagger загрузка
+├── swagger.yaml              # OpenAPI 3.0 описание
+├── package.json
+│
+├── controllers/              # бизнес-логика
+│   ├── userController.js
+│   └── articleController.js
+│
+├── middlewares/              # мидлвары
+│   ├── auth.js
+│   ├── logger.js
+│   ├── validateUser.js
+│   ├── articleAccess.js
+│   └── errorHandler.js
+│
+├── models/                   # «имитация» базы данных
+│   ├── User.js
+│   └── Article.js
+│
+├── routes/                   # API-маршруты
+│   ├── indexRoutes.js
+│   ├── userRoutes.js
+│   └── articleRoutes.js
+│
+├── viewsRoutes/              # HTML-страницы
+│   ├── userPages.js          # PUG
+│   └── articlePages.js       # EJS
+│
+├── views/                    # шаблоны
+│   ├── index.pug
+│   ├── users.pug
+│   ├── user.pug
+│   ├── articles.ejs
+│   └── article.ejs
+│
+└── public/
+    └── styles.css            # стили для HTML
+```
 
-🔐 Требуемые заголовки
-Все запросы к /api/users требуют заголовок:
+🔐 Требуемые заголовки (для API)
+Пользователи (/api/users):
 
 ```bash
 Authorization: test
 ```
 
-Все запросы к /api/articles требуют:
+Статьи (/api/articles):
 
 ```bash
 Authorization: test
 x-role: admin
 ```
 
-Если заголовки отсутствуют — сервер вернёт:
+### ❗ Ошибки при отсутствии заголовков
 
-```bash
-401 Unauthorized — нет Authorization
-403 Forbidden — нет x-role или роль не admin
-```
+- `401 Unauthorized` — если не передан заголовок `Authorization`
+- `403 Forbidden` — если не передан `x-role` или он не `admin`
 
-## 🛠 Используемые технологии
+🛠 Используемые технологии
+Node.js, Express.js
+PUG — шаблонизатор для страниц пользователей
+EJS — шаблонизатор для страниц статей
+Morgan — логирование запросов
+Swagger UI + OpenAPI 3.0 — документация
+express-session — управление сессиями
+Joi — валидация тела запроса
 
-- **Node.js** — серверная платформа
-- **Express.js** — основной фреймворк
-- **Morgan** — логирование HTTP-запросов
-- **Swagger UI + OpenAPI 3.0** — документация API
-- **express-session** — работа с сессиями
-- **Собственные middleware**:
-  - логирование действий пользователя
-  - аутентификация (`Authorization`)
-  - проверка прав доступа (`x-role: admin`)
-  - валидация данных пользователя
-  - глобальный обработчик ошибок
+📌 Авторизация и валидация
+
+Аутентификация через заголовок Authorization
+Проверка прав через x-role: admin
+Валидация username и password — через joi с ограничениями по длине

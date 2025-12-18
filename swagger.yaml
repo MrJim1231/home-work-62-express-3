@@ -11,6 +11,10 @@ info:
       - Authorization: test
       - Для маршрутов статей также требуется: x-role: admin
 
+    Также реализован HTML-интерфейс:
+      - /users и /users/:userId — страницы пользователей (PUG)
+      - /articles и /articles/:articleId — страницы статей (EJS)
+
 servers:
   - url: http://localhost:3000
 
@@ -326,6 +330,78 @@ paths:
       responses:
         "200":
           description: Удалено
+
+  /users:
+    get:
+      summary: HTML-страница пользователей
+      description: >
+        Возвращает HTML-страницу со списком пользователей,
+        отрисованную с помощью шаблонизатора PUG.
+      responses:
+        "200":
+          description: Страница пользователей
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /users/{userId}:
+    get:
+      summary: HTML-страница одного пользователя
+      description: >
+        Возвращает HTML-страницу с деталями пользователя по ID
+        (шаблонизатор PUG).
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Страница пользователя
+          content:
+            text/html:
+              schema:
+                type: string
+        "404":
+          description: Пользователь не найден
+
+  /articles:
+    get:
+      summary: HTML-страница статей
+      description: >
+        Возвращает HTML-страницу со списком статей,
+        отрисованную с помощью шаблонизатора EJS.
+      responses:
+        "200":
+          description: Страница статей
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /articles/{articleId}:
+    get:
+      summary: HTML-страница одной статьи
+      description: >
+        Возвращает HTML-страницу с деталями статьи по ID
+        (шаблонизатор EJS).
+      parameters:
+        - in: path
+          name: articleId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Страница статьи
+          content:
+            text/html:
+              schema:
+                type: string
+        "404":
+          description: Статья не найдена
 
 components:
   securitySchemes:
